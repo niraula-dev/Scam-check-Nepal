@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: scam-check-nepal
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: STAFF_KEY
+        generateValue: true
+      - key: MANAGER_KEY
+        generateValue: true
+      - key: RECEIVER_ID
+        sync: false

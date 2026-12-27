@@ -1,0 +1,15 @@
+import { Router } from 'express';
+import { auth } from '../middleware/auth.js'; import { only } from '../middleware/permissions.js'; import { upload } from '../middleware/upload.js';
+import { verify } from '../modules/screenshot/index.js'; import { history } from '../modules/payments/index.js';
+import { importStatement } from '../modules/integrations/bank-csv.js'; import * as reports from '../modules/reports/index.js';
+import { checkQr } from '../modules/qr/index.js';
+const wrap = f => (req, res, next) => Promise.resolve(f(req, res)).catch(next);
+const file = (req, res, next) => req.file ? next() : res.status(400).json({ message: 'Choose a file.' });
+export const r = Router();
+r.get('/health', (q, s) => s.json({ ok: true }));
+r.use(auth);
+r.post('/verify', upload.single('file'), file, wrap(verify));
+r.get('/history', wrap(history));
+r.post('/statement', only('manager'), upload.single('file'), file, wrap(importStatement));
+r.route('/reports').get(wrap(reports.list)).post(wrap(reports.create));
+r.post('/qr', upload.single('file'), file, wrap(checkQr));
